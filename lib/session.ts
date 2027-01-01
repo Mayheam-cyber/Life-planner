@@ -18,7 +18,7 @@ const loadSession = cache(async () => {
       .maybeSingle<Profile>(),
     supabase
       .from("preferences")
-      .select("theme, accent, default_year, week_starts_on, sidebar_collapsed")
+      .select("theme, accent, default_year, week_starts_on, sidebar_collapsed, home_layout")
       .eq("user_id", user.id)
       .maybeSingle<Preferences>(),
   ]);

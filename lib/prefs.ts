@@ -34,4 +34,5 @@ export interface Preferences {
   default_year: number | null;
   week_starts_on: number;
   sidebar_collapsed: boolean;
+  home_layout: unknown;
 }
