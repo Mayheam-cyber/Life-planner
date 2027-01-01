@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { addDays, isoDateInTz, parseDate, safeTz, startOfDayIso, weekdayOf } from "@/lib/dates";
+import { getActionContext as context } from "@/lib/action-context";
+import { addDays, parseDate, startOfDayIso, weekdayOf } from "@/lib/dates";
 import { normalizeLayout } from "@/lib/home-layout";
 
 export interface ActionState {
@@ -19,25 +19,6 @@ export interface ActionResult {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ROUTINE_KINDS = ["morning", "evening", "weekly_reset", "custom"] as const;
 const EVENT_COLORS = ["pink", "peach", "lavender", "mint"] as const;
-
-async function context() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const [profile, prefs] = await Promise.all([
-    supabase.from("profiles").select("timezone").eq("user_id", user.id).maybeSingle(),
-    supabase.from("preferences").select("default_year").eq("user_id", user.id).maybeSingle(),
-  ]);
-  if (!profile.data || !prefs.data) return null;
-
-  const tz = safeTz(profile.data.timezone);
-  const today = isoDateInTz(new Date(), tz);
-  const year: number = prefs.data.default_year ?? Number(today.slice(0, 4));
-  return { supabase, userId: user.id, tz, today, year };
-}
 
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);

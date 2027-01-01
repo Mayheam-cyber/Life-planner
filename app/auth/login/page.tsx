@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
 import { getUser } from "@/lib/session";
+import { isGoogleEnabled } from "@/lib/supabase/providers";
 
 export default async function LoginPage() {
   if (await getUser()) redirect("/");
   const year = new Date().getFullYear();
+  const googleEnabled = await isGoogleEnabled();
 
   return (
     <main className="flex min-h-dvh flex-col lg:flex-row">
@@ -22,7 +24,7 @@ export default async function LoginPage() {
         </div>
       </section>
       <section className="flex flex-1 items-center justify-center p-6 lg:p-14">
-        <LoginForm />
+        <LoginForm googleEnabled={googleEnabled} />
       </section>
     </main>
   );
